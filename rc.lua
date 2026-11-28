@@ -824,6 +824,7 @@ client.connect_signal("unfocus", function(c) c.border_color = beautiful.border_n
 local run_once = require("runonce")
 
 local autorun_items = {
+    "/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1", -- fingerprint pam
     "ogg123 -q ~/.config/awesome/themes/starenka/login.ogg",
     "XDG_CONFIG_HOME=$HOME/.config/snixembed-xdg nm-applet", -- own GTK settings (light breeze-tray icons, nm-* aliases); dconf symlinked
     "kitty --start-as maximized $HOME/bin/startup",
