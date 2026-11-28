@@ -829,7 +829,7 @@ local autorun_items = {
     "XDG_CONFIG_HOME=$HOME/.config/snixembed-xdg nm-applet", -- own GTK settings (light breeze-tray icons, nm-* aliases); dconf symlinked
     "kitty --start-as maximized $HOME/bin/startup",
     "$HOME/bin/monitor doff",
-    "redshift",
+    -- redshift: runs as a systemd user service, see systemd/redshift.service
     "~/.dropbox-dist/dropboxd",
     "XDG_CONFIG_HOME=$HOME/.config/snixembed-xdg snixembed", -- StatusNotifierItem -> XEmbed bridge (own GTK settings: light breeze-tray icons); must start before nicotine/dropbox tray icons
     "nicotine",
