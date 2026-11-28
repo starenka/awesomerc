@@ -823,15 +823,18 @@ client.connect_signal("unfocus", function(c) c.border_color = beautiful.border_n
 -- {{{
 local run_once = require("runonce")
 
+-- Headless/tray daemons that should always be running live in systemd user
+-- services instead (restart on failure, proper ordering), see systemd/:
+--   redshift.service          (colour temperature)
+--   polkit-gnome-agent.service (polkit agent, fingerprint pam)
+--   snixembed.service         (SNI -> XEmbed tray bridge; starts before nm-applet)
+--   nm-applet.service         (needs snixembed; own GTK settings via XDG_CONFIG_HOME)
+-- What stays here are one-shots and GUI apps that may be closed on purpose.
 local autorun_items = {
-    "/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1", -- fingerprint pam
     "ogg123 -q ~/.config/awesome/themes/starenka/login.ogg",
-    "XDG_CONFIG_HOME=$HOME/.config/snixembed-xdg nm-applet", -- own GTK settings (light breeze-tray icons, nm-* aliases); dconf symlinked
     "kitty --start-as maximized $HOME/bin/startup",
     "$HOME/bin/monitor doff",
-    -- redshift: runs as a systemd user service, see systemd/redshift.service
-    "~/.dropbox-dist/dropboxd",
-    "XDG_CONFIG_HOME=$HOME/.config/snixembed-xdg snixembed", -- StatusNotifierItem -> XEmbed bridge (own GTK settings: light breeze-tray icons); must start before nicotine/dropbox tray icons
+    "~/.dropbox-dist/dropboxd", -- tray icon needs snixembed.service (started at login, before awesome)
     "nicotine",
     "slack",
     "cantata",

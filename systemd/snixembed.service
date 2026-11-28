@@ -1,0 +1,19 @@
+[Unit]
+Description=snixembed: StatusNotifierItem -> XEmbed tray bridge
+Documentation=https://git.sr.ht/~steef/snixembed
+# Tray apps (nm-applet, dropbox, nicotine) need the watcher on the bus first.
+Before=nm-applet.service
+
+[Service]
+# Owns the StatusNotifierWatcher name, so "started" means tray icons can register.
+Type=dbus
+BusName=org.kde.StatusNotifierWatcher
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 100); do xset q >/dev/null 2>&1 && exit 0; sleep 0.1; done; exit 1'
+# Own GTK settings: light breeze-tray icons
+Environment=XDG_CONFIG_HOME=%h/.config/snixembed-xdg
+ExecStart=/usr/bin/snixembed
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=default.target
