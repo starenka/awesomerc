@@ -111,11 +111,14 @@ end
 
 function M.update(widget)
    M.get_info(function(is_critical, blank_text, text)
-      widget:set_markup(text)
       if is_critical then
+         widget:set_markup(text)
          blinker.blinking(widget, 0.4, text, blank_text)
       else
+         -- stop first: it restores the *old* "full" markup, which would
+         -- otherwise overwrite the fresh text we set right after
          blinker.stop(widget)
+         widget:set_markup(text)
       end
    end)
 end
