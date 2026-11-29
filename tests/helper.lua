@@ -109,6 +109,8 @@ function T.install_stubs()
                 -- Synchronously "runs" the command: calls back with whatever
                 -- T.state.outputs[cmd] holds ("" if unset).
                 easy_async = function(cmd, cb)
+                    -- argv tables are recorded/looked up as the joined string
+                    if type(cmd) == "table" then cmd = table.concat(cmd, " ") end
                     T.state.spawned[#T.state.spawned + 1] = cmd
                     cb(T.state.outputs[cmd] or "", "", "exit", 0)
                     return 1

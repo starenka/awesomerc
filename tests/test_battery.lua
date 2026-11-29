@@ -141,4 +141,174 @@ test("update(): non-critical sets markup and never blinks", function()
     eq(blinker.blinkers[w], nil)
 end)
 
+-- Low-battery toast (dunst, via notify-send): sticky, with a progress bar.
+local function notify_cmds()
+    local out = {}
+    for _, c in ipairs(T.state.spawned) do
+        if c:match("^notify%-send") then out[#out + 1] = c end
+    end
+    return out
+end
+
+local function toast_setup(bat_out, ac_out)
+    local b = setup(bat_out, ac_out)
+    setmetatable(T.state.outputs, { __index = function(_, k)
+        if k:match("^notify%-send") then return "42\n" end
+    end })
+    return b
+end
+
+test("toast: critical + discharging sends a sticky notification with progress bar", function()
+    local b = toast_setup("Battery 0: Discharging, 10%, 00:10:00 remaining\n")
+    b.update(T.textbox())
+    local n = notify_cmds()
+    eq(#n, 1)
+    contains(n[1], "-t 0")
+    contains(n[1], "-u critical")
+    contains(n[1], "int:value:10")
+    contains(n[1], "x-dunst-stack-tag:battery")
+    contains(n[1], "-p")
+    contains(n[1], "string:bgcolor:" .. CRIT)
+    contains(n[1], "string:fgcolor:#000000")
+    contains(n[1], "string:hlcolor:#000000")
+end)
+
+test("toast: warning level sends a normal toast that expires after 15s, in the warning colour", function()
+    local b = toast_setup("Battery 0: Discharging, 25%, 00:40:00 remaining\n")
+    b.update(T.textbox())
+    local n = notify_cmds()
+    eq(#n, 1)
+    contains(n[1], "-t 15000")
+    contains(n[1], "-u normal")
+    contains(n[1], "int:value:25")
+    contains(n[1], "string:bgcolor:" .. WARN)
+    contains(n[1], "string:fgcolor:#000000")
+    contains(n[1], "x-dunst-stack-tag:battery")
+    not_contains(n[1], "-t 0")
+end)
+
+test("toast: warning is sent once; crossing into critical replaces it with a sticky one", function()
+    local b = toast_setup("Battery 0: Discharging, 25%, 00:40:00 remaining\n")
+    local w = T.textbox()
+    b.update(w); b.update(w)
+    eq(#notify_cmds(), 1)
+    T.state.outputs["acpi -b"] = "Battery 0: Discharging, 15%, 00:20:00 remaining\n"
+    b.update(w); b.update(w)
+    local n = notify_cmds()
+    eq(#n, 2)
+    contains(n[2], "-t 0")
+    contains(n[2], "int:value:15")
+    contains(n[2], "string:bgcolor:" .. CRIT)
+end)
+
+test("toast: warning toast is closed when plugged in", function()
+    local b = toast_setup("Battery 0: Discharging, 25%, 00:40:00 remaining\n")
+    local w = T.textbox()
+    b.update(w)
+    T.state.outputs["acpi -b"] = "Battery 0: Charging, 26%, 01:00:00 until charged\n"
+    T.state.outputs["acpi -a"] = "Adapter 0: on-line\n"
+    b.update(w)
+    local closed = false
+    for _, c in ipairs(T.state.spawned) do
+        if c:match("CloseNotification") then closed = true end
+    end
+    eq(closed, true)
+end)
+
+test("toast: sent once, not on every poll", function()
+    local b = toast_setup("Battery 0: Discharging, 10%, 00:10:00 remaining\n")
+    local w = T.textbox()
+    b.update(w); b.update(w); b.update(w)
+    eq(#notify_cmds(), 1)
+end)
+
+test("toast: not sent while charging or above the warning level", function()
+    local b = toast_setup("Battery 0: Charging, 10%, 01:00:00 until charged\n",
+                          "Adapter 0: on-line\n")
+    b.update(T.textbox())
+    T.state.outputs["acpi -b"] = "Battery 0: Discharging, 31%, 00:30:00 remaining\n"
+    b.update(T.textbox())
+    eq(#notify_cmds(), 0)
+end)
+
+test("toast: no battery at all (0% fallback) does not toast", function()
+    local b = toast_setup("")
+    b.update(T.textbox())
+    eq(#notify_cmds(), 0)
+end)
+
+test("toast: closed by id once plugged in, and re-armed afterwards", function()
+    local b = toast_setup("Battery 0: Discharging, 10%, 00:10:00 remaining\n")
+    local w = T.textbox()
+    b.update(w)
+    T.state.outputs["acpi -b"] = "Battery 0: Charging, 11%, 01:00:00 until charged\n"
+    T.state.outputs["acpi -a"] = "Adapter 0: on-line\n"
+    b.update(w)
+    local closes = {}
+    for _, c in ipairs(T.state.spawned) do
+        if c:match("CloseNotification") then closes[#closes + 1] = c end
+    end
+    eq(#closes, 1)
+    contains(closes[1], " 42")
+    -- unplugged and still low: toast again
+    T.state.outputs["acpi -b"] = "Battery 0: Discharging, 10%, 00:10:00 remaining\n"
+    T.state.outputs["acpi -a"] = "Adapter 0: off-line\n"
+    b.update(w)
+    eq(#notify_cmds(), 2)
+end)
+
+local HISTORY_WITH_42 = '{ "data" : [ [ { "id" : {\n\t"type" : "i",\n\t"data" : 42 } } ] ] }'
+
+test("toast: percentage drop updates the open toast in place (-r id)", function()
+    local b = toast_setup("Battery 0: Discharging, 15%, 00:20:00 remaining\n")
+    local w = T.textbox()
+    b.update(w)
+    T.state.outputs["acpi -b"] = "Battery 0: Discharging, 14%, 00:18:00 remaining\n"
+    b.update(w)
+    local n = notify_cmds()
+    eq(#n, 2)
+    contains(n[2], "-r 42")
+    contains(n[2], "int:value:14")
+    contains(n[2], "14% remaining")
+    contains(n[2], "-t 0")
+    -- and again: keeps replacing the same id
+    T.state.outputs["acpi -b"] = "Battery 0: Discharging, 13%, 00:16:00 remaining\n"
+    b.update(w)
+    contains(notify_cmds()[3], "-r 42")
+end)
+
+test("toast: same percentage does not resend", function()
+    local b = toast_setup("Battery 0: Discharging, 15%, 00:20:00 remaining\n")
+    local w = T.textbox()
+    b.update(w); b.update(w)
+    eq(#notify_cmds(), 1)
+end)
+
+test("toast: once dismissed (id in dunst history) it is not resurrected", function()
+    local b = toast_setup("Battery 0: Discharging, 15%, 00:20:00 remaining\n")
+    local w = T.textbox()
+    b.update(w)
+    T.state.outputs["dunstctl history"] = HISTORY_WITH_42
+    T.state.outputs["acpi -b"] = "Battery 0: Discharging, 14%, 00:18:00 remaining\n"
+    b.update(w)
+    T.state.outputs["acpi -b"] = "Battery 0: Discharging, 13%, 00:16:00 remaining\n"
+    b.update(w)
+    eq(#notify_cmds(), 1)
+end)
+
+test("toast: dismissed warning does not block the critical toast", function()
+    local b = toast_setup("Battery 0: Discharging, 20%, 00:30:00 remaining\n")
+    local w = T.textbox()
+    b.update(w)
+    T.state.outputs["dunstctl history"] = HISTORY_WITH_42
+    T.state.outputs["acpi -b"] = "Battery 0: Discharging, 19%, 00:28:00 remaining\n"
+    b.update(w)
+    T.state.outputs["acpi -b"] = "Battery 0: Discharging, 15%, 00:20:00 remaining\n"
+    b.update(w)
+    local n = notify_cmds()
+    eq(#n, 2)
+    contains(n[2], "-u critical")
+    not_contains(n[2], "-r ")
+end)
+
 T.done()
