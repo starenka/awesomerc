@@ -426,6 +426,17 @@ local globalkeys =
           awful.client.focus.history.previous()
           if client.focus then client.focus:raise() end
        end, {description = "go back", group = "client"}),
+    -- cycle through all clients on the visible tag(s) (Mod4+Tab only toggles the last two)
+    awful.key({altkey}, "Tab",
+       function()
+          awful.client.focus.byidx(1)
+          if client.focus then client.focus:raise() end
+       end, {description = "focus next client", group = "client"}),
+    awful.key({altkey, shiftkey}, "Tab",
+       function()
+          awful.client.focus.byidx(-1)
+          if client.focus then client.focus:raise() end
+       end, {description = "focus previous client", group = "client"}),
     -- }}}
 
     -- Standard program
