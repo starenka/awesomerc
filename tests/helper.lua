@@ -117,7 +117,9 @@ function T.install_stubs()
         }
     end
 
-    package.preload["naughty"] = function() return { notify = function() end } end
+    local naughty_stub = function() return { notify = function() end } end
+    package.preload["naughty"] = naughty_stub
+    package.preload["naughty.core"] = naughty_stub
 
     package.preload["beautiful"] = function()
         return {

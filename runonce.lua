@@ -12,7 +12,7 @@
 
 local awful = require("awful")
 local gears = require("gears")
-local naughty = require("naughty")
+local naughty = require("naughty.core")
 
 local M = {}
 
