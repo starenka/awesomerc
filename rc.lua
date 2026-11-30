@@ -94,6 +94,7 @@ local cmd_disp_external_off = home("bin/monitor doff")
 local cmd_disp_builtin_on = home("bin/monitor integrated")
 local cmd_disp_brightness_down = home("bin/brightness down")
 local cmd_disp_brightness_up = home("bin/brightness up")
+local cmd_lock = home("bin/xtrlock-pam")
 
 -- This is used later as the default terminal and editor to run.
 -- "kitty" resolves to ~/.local/bin/kitty (wrapper: sets PYTHONPYCACHEPREFIX for fast startup)
@@ -399,7 +400,7 @@ local globalkeys =
     awful.key({ctrlkey}, "Escape", function() awful.spawn("gnome-system-monitor") end ), -- "ktop"
     awful.key({ctrlkey, altkey}, "k", function() kbdcfg.switch() end ), -- change kb layout
     awful.key({modkey}, "k", function() awful.spawn("xkill") end ), -- xkill
-    awful.key({}, "F1", function() awful.spawn("xtrlock") end ), -- lockscreen
+    awful.key({}, "F1", function() awful.spawn(cmd_lock) end ), -- lockscreen (xtrlock + fingerprint, see letools)
     awful.key({modkey, shiftkey}, "x", function() awful.spawn("uxterm -e /home/starenka/.local/bin/ipython") end ), -- term w/ python
     awful.key({modkey, shiftkey}, "z", function() awful.spawn("uxterm -e 'lua -i'") end ), --term w/ lua
     -- volume
