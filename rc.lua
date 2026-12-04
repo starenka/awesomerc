@@ -846,6 +846,7 @@ local autorun_items = {
     "ogg123 -q ~/.config/awesome/themes/starenka/login.ogg",
     "kitty --start-as maximized $HOME/bin/startup",
     "$HOME/bin/monitor doff",
+    "$HOME/bin/monitor watch", -- auto don/doff on dock/undock (udev DRM events)
     "~/.dropbox-dist/dropboxd", -- tray icon needs snixembed.service (started at login, before awesome)
     "nicotine",
     "slack",
