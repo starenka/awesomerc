@@ -51,7 +51,8 @@ end
 local function make_text(data)
    local c = data.current
    local temp = c.temp_c and string.format("%.0f°", c.temp_c) or "?"
-   local rain = string.format('<span color="%s">%.1fmm</span>', rain_color(c.precip_mm), c.precip_mm or 0)
+   local snow = (c.snow_mm or 0) > 0 and "*" or "" -- * = part of it is snow
+   local rain = string.format('<span color="%s">%.1fmm%s</span>', rain_color(c.precip_mm), c.precip_mm or 0, snow)
    local stale_mark = data.stale and string.format(' <span color="%s">~</span>', beautiful.widget_warning or beautiful.fg_normal) or ""
    return string.format(' <span font-size="small">%s %s%s</span> ', temp, rain, stale_mark)
 end
@@ -67,7 +68,8 @@ local function make_tooltip_text(data)
    table.insert(lines, "")
    for _, h in ipairs(data.hourly or {}) do
       local prob = h.precip_prob_pct and string.format("%3d%%", h.precip_prob_pct) or "  - "
-      local line = string.format("%s  %4.0f°C  %4.1fmm  %s", h.time, h.temp_c, h.precip_mm or 0, prob)
+      local snow = (h.snow_mm or 0) > 0 and "snow" or ""
+      local line = string.format("%s  %4.0f°C  %4.1fmm  %s  %s", h.time, h.temp_c, h.precip_mm or 0, prob, snow)
       table.insert(lines, string.format('<span color="%s">%s</span>', rain_color(h.precip_mm), line))
    end
    return table.concat(lines, "\n")
