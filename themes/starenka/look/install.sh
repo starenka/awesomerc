@@ -12,6 +12,7 @@ find . \( -type f -o -type l \) | sed 's|^\./||' | while read -r rel; do
     dst="$HOME/$rel"
     mkdir -p "$(dirname "$dst")"
     if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then continue; fi
+    if [ -L "$dst" ] && [ ! -e "$dst" ]; then rm "$dst"; fi
     if [ -e "$dst" ] || [ -L "$dst" ]; then mv "$dst" "$dst.bak.$ts"; fi
     ln -s "$src" "$dst"
     echo "linked ~/$rel"

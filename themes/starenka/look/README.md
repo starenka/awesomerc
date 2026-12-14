@@ -1,8 +1,8 @@
-# look/: one look across GTK2/3/4, Qt5/6 and the tray
+# themes/starenka/look/: one look across GTK2/3/4, Qt5/6 and the tray
 
-Versioned here (not in the home repo, which ignores `~/.config`). `look/home/` mirrors `$HOME`;
-`just look` (`look/install.sh`) symlinks every file into place, backing up differing ones as
-`<name>.bak.<timestamp>`. Edit files in `look/home/`, not the live copies. Note: lxappearance
+Versioned here (not in the home repo, which ignores `~/.config`). `themes/starenka/look/home/` mirrors `$HOME`;
+`just look` (`themes/starenka/look/install.sh`) symlinks every file into place, backing up differing ones as
+`<name>.bak.<timestamp>`. Edit files in `themes/starenka/look/home/`, not the live copies. Note: lxappearance
 replaces symlinks with regular files.
 
 Not tracked: generated `gtk-*/colors.css`, `window_decorations.css`, `assets/` (Plasma-generated), `kdeglobals`.
@@ -49,7 +49,7 @@ to sit next to the awesome config. Written 2026-10-13, tray section added 2026-1
 ## Tray icons (nm-applet, dropbox, ...)
 
 Light icons on the dark bar, via the `breeze-tray` icon theme
-(`look/home/.local/share/icons/breeze-tray`): inherits `breeze`, Status icons from breeze-dark,
+(`themes/starenka/look/home/.local/share/icons/breeze-tray`): inherits `breeze`, Status icons from breeze-dark,
 and `nm/` = nm-* aliases as real SVGs with an explicit `#fcfcfc` fill (`currentColor` rendered dark).
 
 - **`xsettingsd` overrides every per-app `settings.ini`.** It pushes `Net/IconThemeName` to all GTK

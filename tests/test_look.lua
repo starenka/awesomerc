@@ -21,7 +21,7 @@ end
 
 local function exists(path) return select(2, sh("test -e '" .. path .. "'")) and true or false end
 
-local H = "look/home/"
+local H = "themes/starenka/look/home/"
 
 test("tracked config files are present", function()
     for _, p in ipairs {
@@ -61,13 +61,23 @@ test("installer symlinks into HOME, is idempotent and backs up differing files",
     local f = assert(io.open(home .. "/.config/gtk-3.0/gtk.css", "w"))
     f:write("old"); f:close()
     for _ = 1, 2 do
-        local out, ok = sh("HOME=" .. home .. " LOOK_NO_RELOAD=1 look/install.sh")
+        local out, ok = sh("HOME=" .. home .. " LOOK_NO_RELOAD=1 themes/starenka/look/install.sh")
         assert(ok, out)
     end
     local link = sh("readlink " .. home .. "/.config/gtk-3.0/gtk.css"):gsub("%s+$", "")
-    T.contains(link, "look/home/.config/gtk-3.0/gtk.css")
+    T.contains(link, "themes/starenka/look/home/.config/gtk-3.0/gtk.css")
     eq(sh("ls " .. home .. "/.config/gtk-3.0/ | grep -c 'gtk.css.bak'"):gsub("%s+$", ""), "1", "one backup")
     assert(exists(home .. "/.local/share/icons/breeze-tray/nm/nm-signal-75.svg"), "icon not linked")
+    sh("rm -rf " .. home)
+end)
+
+test("installer replaces dangling symlinks without leaving backups", function()
+    local home = sh("mktemp -d"):gsub("%s+$", "")
+    sh("mkdir -p " .. home .. "/.config/gtk-3.0 && ln -s /nonexistent/old " .. home .. "/.config/gtk-3.0/gtk.css")
+    local out, ok = sh("HOME=" .. home .. " LOOK_NO_RELOAD=1 themes/starenka/look/install.sh")
+    assert(ok, out)
+    eq(sh("ls " .. home .. "/.config/gtk-3.0/ | grep -c bak"):gsub("%s+$", ""), "0", "backups")
+    T.contains(sh("readlink " .. home .. "/.config/gtk-3.0/gtk.css"), "look/home/.config/gtk-3.0/gtk.css")
     sh("rm -rf " .. home)
 end)
 

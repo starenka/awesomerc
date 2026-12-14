@@ -30,9 +30,9 @@ syntax:
     for f in *.lua tests/*.lua themes/*/*.lua; do luac -p "$f" || rc=1; done
     exit $rc
 
-# Symlink the GTK/Qt/tray look from look/home into $HOME (see look/README.md).
+# Symlink the GTK/Qt/tray look from look/home into $HOME (see themes/starenka/look/README.md).
 look:
-    look/install.sh
+    themes/starenka/look/install.sh
 
 # Everything: syntax, lint, tests.
 check: syntax lint test
