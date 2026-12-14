@@ -30,5 +30,9 @@ syntax:
     for f in *.lua tests/*.lua themes/*/*.lua; do luac -p "$f" || rc=1; done
     exit $rc
 
+# Install the light tray icon theme + xsettingsd icon theme (see tray/README.md).
+tray-theme:
+    tray/install.sh
+
 # Everything: syntax, lint, tests.
 check: syntax lint test
