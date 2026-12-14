@@ -14,6 +14,8 @@ systemctl --user enable --now dunst.service
 ```
 
 
+GTK/Qt theming and tray icon fixes (versioned, installed with `just look`) are documented in [look/README.md](look/README.md).
+
 Here's a screenshot of current setup, if you care:
 
 ![screenshot](/awesome4.png "My current setup")

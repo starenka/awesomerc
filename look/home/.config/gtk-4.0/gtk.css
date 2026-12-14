@@ -1,0 +1,58 @@
+/* flat / square / dense -- matches the awesome theme (breeze light) */
+@define-color theme_bg_color #eff0f1;
+@define-color theme_fg_color #31363b;
+@define-color theme_base_color #fcfcfc;
+@define-color theme_text_color #31363b;
+@define-color theme_selected_bg_color #3daee9;
+@define-color theme_selected_fg_color #ffffff;
+@define-color borders #bcbebf;
+
+* {
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+}
+window, dialog, .background { background-color: #eff0f1; color: #31363b; }
+button, entry, spinbutton, combobox button, dropdown > button, dropdown button.toggle, togglebutton {
+    background-color: #fcfcfc;
+    color: #31363b;
+    border: 1px solid #bcbebf;
+    padding: 0 4px;
+    min-height: 18px;
+    min-width: 0;
+}
+button:hover, togglebutton:hover { border-color: #8e9396; background-color: #e6e8e9; }
+button:checked, togglebutton:checked, button:active { background-color: #dcdedf; border-color: #3daee9; }
+entry:focus, spinbutton:focus, button:focus { border-color: #3daee9; outline: none; }
+selection, *:selected, row:selected, treeview.view:selected, modelbutton:hover, menuitem:hover {
+    background-color: #3daee9;
+    color: #ffffff;
+}
+treeview.view, list, listview, textview, textview text, .view { background-color: #fcfcfc; color: #31363b; }
+row, modelbutton, menuitem { padding: 1px 4px; min-height: 0; }
+menu, popover, popover.background > contents { background-color: #fcfcfc; border: 1px solid #bcbebf; }
+separator { background-color: #bcbebf; min-width: 1px; min-height: 1px; margin: 0; }
+notebook > header { background-color: #eff0f1; border-color: #bcbebf; }
+notebook > header tab { padding: 1px 6px; min-height: 0; background-color: #eff0f1; border: 1px solid transparent; }
+notebook > header tab:checked { background-color: #fcfcfc; border-color: #bcbebf; border-bottom-color: #3daee9; }
+headerbar, .titlebar { background-image: none; background-color: #eff0f1; border: none; padding: 0; min-height: 22px; }
+toolbar, .toolbar { background-color: #eff0f1; padding: 0; }
+scale { margin-top: 8px; margin-bottom: 2px; padding: 0; min-height: 0; }
+scale trough, progressbar trough, levelbar trough { background-color: #dcdedf; border: none; min-height: 4px; }
+scale highlight, progressbar progress, levelbar block.filled { background-color: #3daee9; border: none; }
+scale slider { background-color: #31363b; border: 1px solid #8e9396; min-height: 12px; min-width: 12px; }
+scale marks, scale marks label, scale value { font-size: 7pt; margin: 2px 0 0 0; padding: 0; min-height: 10px; }
+scrollbar slider { background-color: #bcbebf; min-width: 6px; min-height: 6px; }
+scrollbar trough { background-color: transparent; }
+expander title { padding: 0; }
+tooltip, tooltip.background { background-color: #fcfcfc; color: #31363b; border: 1px solid #8e9396; }
+scale trough highlight, scale highlight, progressbar trough progress, progressbar progress, levelbar block.filled { background-color: #3daee9; background-image: none; border: none; }
+scale marks label, scale value, scale marks indicator { color: #6e7377; }
+scale slider { background-color: #fcfcfc; background-image: none; border: 1px solid #8e9396; }
+scale slider:hover { border-color: #3daee9; }
+
+/* titlebar window controls: flat and compact; keep background-image intact (it holds the icon) */
+windowcontrols button { background-color: transparent; border: none; box-shadow: none; padding: 0 4px; min-width: 14px; min-height: 14px; margin: 0; }
+windowcontrols button:hover { background-color: #dcdedf; }
+@import 'colors.css';
