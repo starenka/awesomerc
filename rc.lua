@@ -442,8 +442,8 @@ local globalkeys =
 
     -- Standard program
     awful.key({modkey}, "Return",
-       function() awful.spawn(terminal) end,
-       {description = "open a terminal", group = "launcher"}),
+       function() awful.spawn("uxterm") end,
+       {description = "open a floating terminal (uxterm)", group = "launcher"}),
     awful.key({modkey, "Control"}, "r", awesome.restart, {description = "reload awesome", group = "awesome"}),
     awful.key({modkey, "Control"}, "n",
         function()
@@ -666,6 +666,8 @@ awful.rules.rules = {
     -- default apps -> tags, use xprop | grep WM_CLAS to determine window props (second item)
     -- terms
     {rule = {class = "kitty"}, properties = {screen = screen.primary, tag = tags[1]}},
+    -- uxterm (Win+Enter): floating, stays on the tag it was spawned from
+    {rule = {class = "UXTerm"}, properties = {floating = true}},
 
     -- dev
     {rule = {class = "Emacs"},
